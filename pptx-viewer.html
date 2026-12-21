@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Просмотр презентации</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#17191d;color:#f5f5f5;font:15px Arial,sans-serif;display:flex;flex-direction:column}
+.bar{min-height:64px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#22252b;border-bottom:1px solid #3b3e45}.title{font-weight:700}.actions{display:flex;gap:9px;flex-wrap:wrap}a{color:#fff;text-decoration:none;background:#3b414c;border-radius:8px;padding:10px 14px}a:hover{background:#515a69}.notice{padding:10px 18px;color:#c8cbd1;font-size:13px;background:#202329}iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:#292c32}.error{padding:25px;color:#ffb4b4}
+</style></head>
+<body>
+<header class="bar"><div class="title" id="docTitle">PowerPoint — просмотр</div><nav class="actions"><a id="downloadPptx" href="#" download>Скачать PPTX</a><a id="openPdf" href="#" target="_blank" rel="noopener">Открыть PDF отдельно</a><a href="./index.html#pptx-library">К списку презентаций</a></nav></header>
+<div class="notice">Просмотр идёт из PDF-копии презентации. Исходный PowerPoint можно скачать отдельной кнопкой.</div>
+<iframe id="document" title="Просмотр слайдов"></iframe><div id="error" class="error" hidden>Не указана презентация. Вернитесь к списку презентаций.</div>
+<script>
+(()=>{
+ const params=new URLSearchParams(location.search);
+ let file=(params.get('file')||params.get('id')||'01').trim();
+ // Принимаем и file=presentations/01.pptx, и file=01, и id=01.
+ const match=file.match(/(?:^|\/)(0[12])(?:\.pptx)?$/i);
+ const frame=document.getElementById('document');
+ const error=document.getElementById('error');
+ if(!match){frame.hidden=true;error.hidden=false;return;}
+ const id=match[1];
+ // Сайт опубликован в подпапке /Arnur/; абсолютный путь сохраняет base path GitHub Pages.
+ const root=location.origin+'/Arnur/';
+ const pptxUrl=root+'presentations/'+id+'.pptx';
+ const pdfUrl=root+'presentations-pdf/'+id+'.pdf';
+ document.getElementById('downloadPptx').href=pptxUrl;
+ document.getElementById('openPdf').href=pdfUrl;
+ document.getElementById('docTitle').textContent='PowerPoint — Презентация '+id;
+ frame.src=pdfUrl+'#view=FitH';
+ // Если PDF не найден, явно покажем ошибку вместо пустого экрана.
+ frame.addEventListener('error',()=>{frame.hidden=true;error.hidden=false;error.textContent='Не удалось загрузить PDF. Проверьте, что папка presentations-pdf загружена в корень репозитория.';});
+})();
+</script></body></html>
